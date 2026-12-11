@@ -109,9 +109,18 @@ reset_frequency ()
 #endif
 
 
+#ifdef SYN68K_HOST_POLL
+# define POLL_HOST()					\
+  if (--syn68k_host_poll_countdown <= 0)		\
+    syn68k_host_poll_now ();
+#else
+# define POLL_HOST()
+#endif
+
 #ifdef SYNCHRONOUS_INTERRUPTS
 # define CHECK_FOR_INTERRUPT(pc)			\
 {							\
+  POLL_HOST ()						\
   if (INTERRUPT_PENDING ())				\
     {							\
       syn68k_addr_t __pc;				\
