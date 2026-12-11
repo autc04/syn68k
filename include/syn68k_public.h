@@ -19,7 +19,7 @@ extern "C"
 # elif defined(__alpha) || defined(i860) || defined(vax) || defined(i386) \
      || defined(__x86_64) || defined(__x86_64__) \
      || defined (_M_X64) || defined(_M_IX86) \
-     || defined(__arm__) || defined(__aarch64__)
+     || defined(__arm__) || defined(__aarch64__) || defined(__wasm__)
 #  define LITTLEENDIAN
 # else
 #  error "Unknown CPU type"
@@ -45,7 +45,7 @@ extern "C"
        && !defined (__ppc__) && !defined(__x86_64) \
        && !defined(__x86_64) && !defined(__x86_64__) \
        && !defined (_M_X64) && !defined(_M_IX86) \
-       && !defined(__arm__) && !defined(__aarch64__)
+       && !defined(__arm__) && !defined(__aarch64__) && !defined(__wasm__)
 
 #  error Unknown CPU type
 # endif
@@ -515,6 +515,18 @@ extern syn68k_addr_t interrupt_process_any_pending(syn68k_addr_t pc)
 #endif /* SYNCHRONOUS_INTERRUPTS */
 
 extern void interpret_code (const uint16 *code);
+
+#ifdef SYN68K_HOST_POLL
+/* Hosts without asynchronous signals or threads (such as a browser's main
+ * thread) cannot raise an interrupt while 68k code runs.  With
+ * SYN68K_HOST_POLL defined, every interrupt check counts down from
+ * syn68k_host_poll_interval and, at zero, calls syn68k_host_poll (when
+ * non-null) so the host can raise whatever interrupts are due. */
+extern void (*syn68k_host_poll) (void);
+extern int32 syn68k_host_poll_interval;
+extern int32 syn68k_host_poll_countdown;
+extern void syn68k_host_poll_now (void);
+#endif
 /* called from asm; hence the need for the asm label, see
    `host_interrupt_status_changed' stub asm in host-native.c */
 extern const uint16 *hash_lookup_code_and_create_if_needed(syn68k_addr_t adr)

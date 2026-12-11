@@ -1,5 +1,19 @@
 #include "interrupt.h"
 
+#ifdef SYN68K_HOST_POLL
+void (*syn68k_host_poll) (void);
+int32 syn68k_host_poll_interval = 1000;
+int32 syn68k_host_poll_countdown = 1000;
+
+void
+syn68k_host_poll_now (void)
+{
+  syn68k_host_poll_countdown = syn68k_host_poll_interval;
+  if (syn68k_host_poll != NULL)
+    syn68k_host_poll ();
+}
+#endif
+
 #ifdef SYNCHRONOUS_INTERRUPTS
 
 #include "trap.h"
